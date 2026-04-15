@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Team Fighter Arena</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- MAIN MENU -->
+<div id="menu" class="screen">
+  <h1>🔥 TEAM FIGHTER ARENA 🔥</h1>
+  <button onclick="showSelect()">Start Game</button>
+  <button onclick="endGame()">End Game</button>
+</div>
+
+<!-- CHARACTER SELECT -->
+<div id="select" class="screen hidden">
+  <h2>Select Fighters (2 vs 2)</h2>
+  <div class="select-grid">
+    <img src="images/c1.png" onclick="pick(0)">
+    <img src="images/c2.png" onclick="pick(1)">
+    <img src="images/c3.png" onclick="pick(2)">
+    <img src="images/c4.png" onclick="pick(3)">
+  </div>
+  <button onclick="startGame()">Fight!</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen hidden">
+  <h2 id="timer">Time: 60</h2>
+
+  <div class="arena">
+    <div id="teamA"></div>
+    <div id="teamB"></div>
+  </div>
+
+  <p>Controls: A = Attack | S = Special</p>
+</div>
+
+<!-- WIN SCREEN -->
+<div id="win" class="screen hidden">
+  <h1 id="winnerText"></h1>
+  <button onclick="location.reload()">Play Again</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+``
+body {
+  background: #111;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+
+.screen {
+  padding: 30px;
+}
+
+.hidden {
+  display: none;
+}
+
+button {
+  padding: 12px 25px;
+  font-size: 18px;
+  margin: 10px;
+}
+
+.select-grid img {
+  width: 120px;
+  margin: 10px;
+  border: 3px solid white;
+  cursor: pointer;
+}
+
+.selected {
+  border-color: yellow;
+}
+
+.arena {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 20px;
+}
+
+.fighter {
+  width: 140px;
+  animation: idle 1s infinite alternate;
+}
+
+.hpbar {
+  height: 10px;
+  background: red;
+}
+
+.attack {
+  animation: punch 0.2s;
+}
+
+@keyframes punch {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(15px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes idle {
+  from { transform: translateY(0); }
+  to { transform: translateY(3px); }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .arena { flex-direction: column; }
+}
+
+
+const fighters = [
+  { name: "Josh", hp: 100 },          // Spiky hair – orange & blue
+  { name: "Dark Knight", hp: 100 },   // Spiky hair – blue, white & yellow
+  { name: "Jaelin", hp: 100 },        // Bald – purple & red
+  { name: "The Dark King", hp: 100 }  // Long spiky hair – blue & yellow
+
+];
+
+let chosen = [];
+let time = 100;
+let interval;
+
+const punchSound = new Audio("sounds/punch.mp3");
+const specialSound = new Audio("sounds/special.mp3");
+const winSound = new Audio("sounds/win.mp3");
+
+function showSelect() {
+  switchScreen("select");
+}
+
+function endGame() {
+  alert("Game Ended");
+
+  location.reload();
+}
+
+function pick(i) {
+  if (chosen.includes(i) || chosen.length === 4) return;
+  chosen.push(i);
+  document.querySelectorAll(".select-grid img")[i].classList.add("selected");
+}
+
+function startGame() {
+  if (chosen.length < 4) return alert("Pick 4 fighters");
+  switchScreen("game");
+
+  chosen.forEach((c, i) => {
+    const div = document.createElement("div");
+    div.className = "fighter";
+    div.innerHTML = `
+      <img src="images/c${c+1}.png" width="100">
+      <div class="hpbar" id="hp${c}" style="width:100%"></div>
+    `;
+    (i < 2 ? teamA : teamB).appendChild(div);
+  });
+
+  interval = setInterval(updateTimer, 1000);
+}
+
+function updateTimer() {
+  time--;
+  timer.innerText = "Time: " + time;
+  if (time <= 0) endByHP();
+}
+
+function attack(special=false) {
+  chosen.forEach(c => {
+    let dmg = special ? 15 : 8;
+    fighters[c].hp -= dmg;
+    if (fighters[c].hp < 0) fighters[c].hp = 0;
+    document.getElementById("hp"+c).style.width = fighters[c].hp + "%";
+  });
+  (special ? specialSound : punchSound).play();
+}
+
+function endByHP() {
+  clearInterval(interval);
+  const loser = fighters.reduce((a,b)=>a.hp<b.hp?a:b);
+  winSound.play();
+  document.getElementById("winnerText").innerText =
+    loser.name + " had the lowest HP!";
+  switchScreen("win");
+}
+
+function switchScreen(id) {
+  document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+
+/* Keyboard controls */
+document.addEventListener("keydown", e => {
+  if(e.key==="a") attack(false);
+  if(e.key==="s") attack(true);
+});
+
+/* Mobile touch */
+document.addEventListener("touchstart",()=>attack(false));
+
+<div class="fighter-name">${fighters
+
+.fighter-name {
+  font-weight: bold;
+  margin-bottom
+\function aiTurn() {
+  chosen.forEach(c => {
+    if (fighters[c].hp > 0) {
+      fighters[c].hp -= Math.floor(Math.random() * 6);
+      if (fighters[c].hp < 0) fighters[c].hp = 0;
+      document.getElementById("hp" + c).style.width =
+        fighters[c].hp + "%";
+    }
+  });
+}
+``
+
+setInterval(aiTurn, 2000);
+
+
+let comboCount = 0;
+
+document.addEventListener("keydown", e => {
+  if (e.key === "a") {
+    comboCount++;
+    setTimeout(() => comboCount = 0, 800);
+    attack(false);
+  }
+
+  if (e.key === "s" && comboCount >= 2) {
+    attack(true);
+    comboCount = 0;
+  }
+});
+
+setInterval(() => {
+  fighters.forEach((f, i) => {
+    if (f.hp > 0 && f.hp < 100) {
+      f.hp += 1;
+      if (f.hp > 100) f.hp = 100;
+      const bar = document.getElementById("hp" + i);
+      if (bar) bar.style.width = f.hp + "%";
+    }
+  });
+}, 3000);
+
+
+{ name: "Josh", hp: 100, ultimate: true }
+
+
+function ultimateAttack() {
+  fighters.forEach((f, i) => {
+    if (f.ultimate && f.hp > 0) {
+      f.hp -= 30;
+      f.ultimate = false;
+      document.getElementById("hp" + i).style.width = f.hp + "%";
+    }
+  });
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "u") ultimateAttack();
+});
+const stages = [
+  { name: "Volcano", bg: "#aa3300" },
+  { name: "Sky Temple", bg: "#3399ff" },
+  { name: "Dark Castle", bg: "#222" }
+];
+
+const stage = stages[Math.floor(Math.random() * stages.length)];
+document.body.style.background = stage.bg;
+function endByHP() {
+  clearInterval(interval);
+
+  const loser = fighters.reduce((a, b) =>
+    a.hp < b.hp ? a : b
+  );
+
+  document.getElementById("winnerText").innerText =
+    `🏆 ${loser.name} Lost the Battle!`;
+
+  switchScreen("win");
+}
+const storyChapters = [
+  {
+    title: "Chapter 1: Training Grounds",
+    enemies: ["Bandit", "Bandit"],
+    bg: "forest",
+    boss: false
+  },
+  {
+    title: "Chapter 2: Dark Fortress",
+    enemies: ["Knight", "Knight"],
+    bg: "castle",
+    boss: false
+  },
+  {
+    title: "Final Chapter: The Dark King",
+    enemies: ["The Dark King"],
+    bg: "throne",
+    boss: true
+  }
+];
+function bossAttack(boss) {
+  let dmg = boss.rage ? 30 : 18;
+  fighters.forEach(f => {
+    f.hp -= dmg;
+    if (f.hp < 0) f.hp = 0;
+  });
+}
+if (boss.hp < 200) boss.rage = true;
+
+
+let currentChapter = 0;
+function startStoryMode() {
+  currentChapter = 0;
+  loadChapter();
+}
+const bosses = {
+  "The Dark King": {
+    hp: 400,
+    damage: 20,
+    rage: false
+  }
+};
+https://www.gstatic.com/firebasejs/9.23.0/firebase-app.jsscript>
+https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js
+const firebaseConfig = {
+  apiKey: "YOUR_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT.firebaseio.com",
+  projectId: "YOUR_PROJECT",
+};
+
+const app = firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+function syncHP(playerId, hp) {
+  firebase.database().ref("game/players/" + playerId).set({ hp });
+}
+fighters.forEach(f => {
+  f.level = 1;
+  f.xp = 0;
+});
+function gainXP(player, amount) {
+  player.xp += amount;
+  if (player.xp >= 100) {
+    player.level++;
+    player.xp = 0;
+    player.hp += 20;
+    alert(player.name + " leveled up!");
+  }
+}
+gainXP(fighters[0], 50);
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<div id="cutscene" class="screen hidden">
+  <div class="fade"></div>
+  <img id="cutsceneImage">
+  <p id="cutsceneText"></p>
+  <button onclick="nextCutscene()">Continue</button>
+</div>
+
+#cutscene {
+  background: black;
+}
+
+#cutscene img {
+  max-width: 80%;
+  margin-top: 20px;
+}
+
+.fade {
+  animation: fade 2s;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#cutscene {
+  background: black;
+}
+
+#cutscene img {
+  max-width: 80%;
+  margin-top: 20px;
+}
+
+.fade {
+  animation: fade 2s;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+const cutscenes = [
+  {
+    image: "images/story1.png",
+    text: "The world stands on the edge of darkness..."
+  },
+  {
+    image: "images/story2.png",
+    text: "Four warriors rise to face the danger."
+  }
+];
+
+let sceneIndex = 0;
+
+function playCutscene() {
+  switchScreen("cutscene");
+  showScene();
+}
+
+function showScene() {
+  cutsceneImage.src = cutscenes[sceneIndex].image;
+  cutsceneText.innerText = cutscenes[sceneIndex].text;
+}
+
+function nextCutscene() {
+  sceneIndex++;
+  if (sceneIndex >= cutscenes.length) {
+    switchScreen("select");
+  } else {
+    showScene();
+  }
+}
+function saveGame() {
+  localStorage.setItem("fighterSave", JSON.stringify({
+    fighters,
+    currentChapter
+  }));
+}
+
+function loadGame() {
+  const data = JSON.parse(localStorage.getItem("fighterSave"));
+  if (data) {
+    fighters = data.fighters;
+    currentChapter = data.currentChapter;
+  }
+}
+
+saveGame();
+let gamepadIndex = null;
+
+window.addEventListener("gamepadconnected", e => {
+  gamepadIndex = e.gamepad.index;
+  alert("Controller Connected!");
+});
+function gamepadUpdate() {
+  if (gamepadIndex === null) return;
+
+  const gp = navigator.getGamepads()[gamepadIndex];
+  if (!gp) return;
+
+  // A button → Attack
+  if (gp.buttons[0].pressed) attack(false);
+
+  // B button → Special
+  if (gp.buttons[1].pressed) attack(true);
+
+  // Y button → Ultimate
+  if (gp.buttons[3].pressed) ultimateAttack();
+
+  requestAnimationFrame(gamepadUpdate);
+}
+
+requestAnimationFrame(gamepadUpdate);
+
+<div id="settings" class="screen hidden">
+  <h2>⚙️ Settings</h2>
+
+  <label>
+    Music
+    <input type="checkbox" id="musicToggle" checked>
+  </label>
+
+  <label>
+    Sound Effects
+    <input type="checkbox" id="sfxToggle" checked>
+  </label>
+
+  <label>
+    Difficulty
+    <select id="difficulty">
+      <option>Easy</option>
+      <option>Normal</option>
+      <option>Hard</option>
+    </select>
+  </label>
+
+  <button onclick="resetSave()">Reset Save</button>
+  <button onclick="switchScreen('menu')">Back</button>
+</div>
+
+function resetSave() {
+  localStorage.removeItem("fighterSave");
+  alert("Save Reset!");
+}
+
+function getDifficultyMultiplier() {
+  const diff = document.getElementById("difficulty").value;
+  if (diff === "Easy") return 0.7;
+  if (diff === "Hard") return 1.3;
+  return 1;
+}
+Achievements & trophies
+Leaderboards
+
+#bossIntro {
+  background: radial-gradient(circle, black, darkred);
+  animation: fadeIn 2s;
+}
+
+#bossIntro img {
+  width: 260px;
+  margin: 20px 0;
+}
+
+#bossName {
+  font-size: 40px;
+  color: crimson;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+const bossIntroData = {
+  name: "The Dark King",
+  image: "images/c4.png",
+  quote: "You dare challenge the ruler of shadows?"
+};
+
+function playBossIntro() {
+  bossName.innerText = bossIntroData.name;
+  bossImage.src = bossIntroData.image;
+  bossQuote.innerText = bossIntroData.quote;
+  switchScreen("bossIntro");
+}
+
+function startBossFight() {
+  switchScreen("game");
+}
+``
+const achievements = {
+  firstWin: { name: "First Victory", unlocked: false },
+  bossSlayer: { name: "Boss Slayer", unlocked: false },
+  comboMaster: { name: "Combo Master", unlocked: false },
+  ultimateUsed: { name: "Ultimate Power", unlocked: false }
+};
+
+function unlockAchievement(key) {
+  if (!achievements[key].unlocked) {
+    achievements[key].unlocked = true;
+    alert("🏆 Achievement Unlocked: " + achievements[key].name);
+    saveAchievements();
+  }
+}
+
+function saveAchievements() {
+  localStorage.setItem("achievements", JSON.stringify(achievements));
+}
+
+function loadAchievements() {
+  const saved = localStorage.getItem("achievements");
+  if (saved) Object.assign(achievements, JSON.parse(saved));
+}
+``
+unlockAchievement("firstWin");
+unlockAchievement("bossSlayer");
+unlockAchievement("ultimateUsed");
+
+<div id="trophies" class="screen hidden">
+  <h2>🏆 Trophies</h2>
+  <ul id="trophyList"></ul>
+  <button onclick="switchScreen('menu')">Back</button>
+</div>
+
+function showTrophies() {
+  const list = document.getElementById("trophyList");
+  list.innerHTML = "";
+  for (let key in achievements) {
+    const li = document.createElement("li");
+    li.innerText = achievements[key].unlocked
+      ? "✅ " + achievements[key].name
+      : "🔒 Locked";
+    list.appendChild(li);
+  }
+  switchScreen("trophies");
+}
+
+let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || [];
+
+function addScore(name, score) {
+  leaderboard.push({ name, score });
+  leaderboard.sort((a, b) => b.score - a.score);
+  leaderboard = leaderboard.slice(0, 10);
+  localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
+}
+
+addScore("Josh", 1200);
+
+function showLeaderboard() {
+  const list = document.getElementById("scores");
+  list.innerHTML = "";
+  leaderboard.forEach(p => {
+    const li = document.createElement("li");
+    li.innerText = `${p.name} - ${p.score}`;
+    list.appendChild(li);
+  });
+  switchScreen("leaderboard");
+}
+
+firebase.database().ref("leaderboard").push({ name, score });
+
+const dlcCharacters = [
+  {
+    id: "blaze",
+    name: "Blaze Ronin",
+    hp: 120,
+    attack: 18,
+    unlocked: false,
+    image: "images/dlc1.png"
+  },
+  {
+    id: "void",
+    name: "Void Monarch",
+    hp: 100,
+    attack: 22,
+    unlocked: false,
+    image: "images/dlc2.png"
+  },
+  {
+    id: "titan",
+    name: "Iron Titan",
+    hp: 160,
+    attack: 14,
+    unlocked: false,
+    image: "images/dlc3.png"
+  }
+];
+
+function unlockDLC(id) {
+  const dlc = dlcCharacters.find(d => d.id === id);
+  if (dlc) {
+    dlc.unlocked = true;
+    alert("New DLC Unlocked: " + dlc.name);
+    saveGame();
+  }
+}
+
+unlockDLC("blaze"); // after story chapter
+unlockDLC("void");  // after boss fight
+unlockDLC("titan"); // achievement
+
+function renderDLC() {
+  const grid = document.getElementById("dlcGrid");
+  grid.innerHTML = "";
+
+  dlcCharacters.forEach(dlc => {
+    const div = document.createElement("div");
+    div.className = "char-card DLC";
+
+    if (!dlc.unlocked) {
+      div.innerHTML = "🔒 DLC Locked";
+    } else {
+      div.innerHTML = `
+        ${dlc.image}
+        <p>${dlc.name}</p>
+      `;
+      div.onclick = () => selectDLC(dlc);
+    }
+    grid.appendChild(div);
+  });
+}
+
+body {
+  background: radial-gradient(circle at top, #222, #000);
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #fff;
+}
+
+button {
+  background: linear-gradient(135deg, #ffcc00, #ff8800);
+  border: none;
+  padding: 14px 30px;
+  font-size: 20px;
+  border-radius: 30px;
+  color: black;
+  box-shadow: 0 0 15px rgba(255,180,0,0.6);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 25px rgba(255,200,0,1);
+}
+
+.screen {
+  animation: slideIn 0.4s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.menu-title {
+  font-size: 52px;
+  text-shadow: 0 0 20px crimson;
+  letter-spacing: 4px;
+}
+
+.menu-option {
+  font-size: 28px;
+  margin: 15px;
+}
+
+.hpbar {
+  height: 14px;
+  border-radius: 10px;
+  background: linear-gradient(to right, red, orange);
+  box-shadow: 0 0 10px red;
+  transition: width 0.4s;
+}
+
+let menuIndex = 0;
+
+function navigateMenu(direction, options) {
+  menuIndex += direction;
+  if (menuIndex < 0) menuIndex = options.length - 1;
+  if (menuIndex >= options.length) menuIndex = 0;
+
+  options.forEach((o,i)=>{
+    o.classList.toggle("focused", i === menuIndex);
+  });
+}
+
+.focused {
+  outline: 3px solid gold;
+  box-shadow: 0 0 20px gold;
+}
+
+const moveSound = new Audio("sounds/select.mp3");
+const confirmSound = new Audio("sounds/confirm.mp3");
+
+moveSound.play();
+confirmSound.play();
+
+
+
+
+
